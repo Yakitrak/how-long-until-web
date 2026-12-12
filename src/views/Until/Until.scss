@@ -1,27 +1,139 @@
 @import '../../common/variables';
 
-.until-container {
-  width: 100vw;
+.until-bg {
+  width: 100%;
   min-height: 100vh;
-  background: $primary-color;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   padding: 20px;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.3s ease;
+
+  &.light {
+    background: linear-gradient(135deg, #e0f2fe 0%, #f0f7ff 50%, #e8eaf6 100%);
+  }
+
+  &.dark {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    color: #e2e8f0;
+  }
 }
 
-.create-own-button {
+.theme-toggle {
   position: fixed;
-  bottom: 0;
-  right: 0;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+}
+
+.until-card {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  padding: 48px 40px;
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  position: relative;
+  z-index: 2;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+
+  .dark & {
+    background: rgba(30, 41, 59, 0.7);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}
+
+.bottom-buttons {
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+  opacity: 0.6;
 }
 
 .occasion-value {
-  color: $secondary-color;
   font-weight: bold !important;
+  transition: color 0.3s ease;
 }
 
 .dull-text {
-  color: $grey-color;
+  opacity: 0.5;
+}
+
+.relative-time {
+  opacity: 0.5;
+  margin-top: 8px !important;
+}
+
+.countdown-over-container {
+  animation: fadeIn 0.5s ease;
+}
+
+.over-emoji {
+  font-size: 64px;
+  margin-bottom: 16px;
+  animation: bounce 1s ease infinite;
+}
+
+// floating emoji decorations
+.floating-emoji {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.floating-emoji-item {
+  position: absolute;
+  top: -40px;
+  font-size: 28px;
+  opacity: 0.15;
+  animation: floatDown linear infinite;
+}
+
+@keyframes floatDown {
+  0% {
+    transform: translateY(-40px) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.15;
+  }
+  90% {
+    opacity: 0.15;
+  }
+  100% {
+    transform: translateY(100vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@media (max-width: 600px) {
+  .until-card {
+    padding: 32px 20px;
+  }
 }

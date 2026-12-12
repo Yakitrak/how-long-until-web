@@ -1,6 +1,24 @@
 @import '../../common/variables';
 
+.countdown-grid {
+  animation: fadeIn 0.3s ease;
+}
+
+.countdown-unit {
+  animation: slideIn 0.3s ease;
+}
+
 .countdown-value {
   color: $secondary-color;
   font-weight: bold;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }

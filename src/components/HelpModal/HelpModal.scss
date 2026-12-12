@@ -1,28 +1,42 @@
 @import '../../common/variables';
 
 .help-modal {
-    background-color: $primary-color;
-    width: 100vw;
-    height: 100vh;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: background 0.3s ease;
+
+  &.light {
+    background: linear-gradient(135deg, #e0f2fe 0%, #f0f7ff 50%, #e8eaf6 100%);
+  }
+
+  &.dark {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    color: #e2e8f0;
+  }
 }
 
 .about-info {
-    padding: 20px;
+  padding: 20px;
+  max-width: 600px;
+  margin: 0 auto;
 }
 
 .highlight {
-    font-weight: bold;
-    color: $secondary-color;
-}
-.about-info p {
-    font-size: 20px;
-    margin-bottom: 30px;
-    line-height: 35px;
-    text-align: justify;
-}
-.about-info-corner {
-    position: absolute;
-    bottom: 0;
-    right: 0;
+  font-weight: bold;
+  color: $secondary-color;
 }
 
+.about-info p {
+  font-size: 18px;
+  margin-bottom: 24px;
+  line-height: 1.7;
+}
+
+.about-info-corner {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+}

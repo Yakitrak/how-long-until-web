@@ -4,6 +4,8 @@ import './Countdown.scss'
 
 interface CountdownTimerProps {
   targetDate: Date
+  accentColor?: string
+  onComplete?: () => void
 }
 interface TimeLeft {
   years: number
@@ -14,97 +16,110 @@ interface TimeLeft {
   seconds: number
 }
 
-const CountdownTimer: React.FC<CountdownTimerProps> = ({ targetDate }) => {
-  const [timeLeft, setTimeLeft] = useState<TimeLeft>(calculateTimeLeft())
-
-  function calculateTimeLeft (): TimeLeft {
-    const difference = targetDate.getTime() - new Date().getTime()
-    const MILLISECONDS_IN_SECOND = 1000
-    const SECONDS_IN_MINUTE = 60
-    const MINUTES_IN_HOUR = 60
-    const HOURS_IN_DAY = 24
-    const DAYS_IN_MONTH = 30 // Assumes a month is 30 days
-
-    let timeLeft = {
-      years: 0,
-      months: 0,
-      days: 0,
-      hours: 0,
-      minutes: 0,
-      seconds: 0
-    }
-
-    if (difference > 0) {
-      const secondsLeft = Math.floor(difference / MILLISECONDS_IN_SECOND)
-      const minutesLeft = Math.floor(secondsLeft / SECONDS_IN_MINUTE)
-      const hoursLeft = Math.floor(minutesLeft / MINUTES_IN_HOUR)
-      const daysLeft = Math.floor(hoursLeft / HOURS_IN_DAY)
-      const monthsLeft = Math.floor(daysLeft / DAYS_IN_MONTH)
-      const yearsLeft = Math.floor(monthsLeft / 12)
-      const remainingMonths = monthsLeft % 12
-
-      timeLeft = {
-        years: yearsLeft,
-        months: remainingMonths,
-        days: daysLeft % DAYS_IN_MONTH,
-        hours: hoursLeft % HOURS_IN_DAY,
-        minutes: minutesLeft % MINUTES_IN_HOUR,
-        seconds: secondsLeft % SECONDS_IN_MINUTE
-      }
-    }
-
-    return timeLeft
-  }
+const CountdownTimer: React.FC<CountdownTimerProps> = ({ targetDate, accentColor, onComplete }) => {
+  const [timeLeft, setTimeLeft] = useState<TimeLeft>(calculateTimeLeft(targetDate))
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setTimeLeft(calculateTimeLeft())
+    const timer = setInterval(() => {
+      const tl = calculateTimeLeft(targetDate)
+      setTimeLeft(tl)
+
+      const allZero = tl.years === 0 && tl.months === 0 && tl.days === 0 &&
+        tl.hours === 0 && tl.minutes === 0 && tl.seconds === 0
+      if (allZero && onComplete) {
+        onComplete()
+      }
     }, 1000)
 
-    return () => { clearTimeout(timer) }
-  })
+    return () => { clearInterval(timer) }
+  }, [targetDate, onComplete])
 
   const { days, hours, minutes, seconds, months, years } = timeLeft
 
-  const prefixText = (timeLeft.years === 1 || timeLeft.months === 1 || timeLeft.days === 1 || timeLeft.hours === 1 || timeLeft.minutes === 1 || timeLeft.seconds === 1) ? 'There is' : 'There are'
+  const allZero = years === 0 && months === 0 && days === 0 && hours === 0 && minutes === 0 && seconds === 0
+  const firstVisibleValue = [years, months, days, hours, minutes, seconds].find(v => v > 0) ?? 0
+  const prefixText = firstVisibleValue === 1 ? 'There is' : 'There are'
+
+  const valueStyle = accentColor ? { color: accentColor, fontWeight: 'bold' as const } : undefined
+
   return (
         <>
-            {!(years === 0 && months === 0 && days === 0 && hours === 0 && minutes === 0 && seconds === 0) && (
-                <>
+            {!allZero && (
+                <div className="countdown-grid">
                     <Typography variant="h4" gutterBottom className={'dull-text'}>
                         {prefixText}
                     </Typography>
 
                     {years > 0 && (
-                        <Typography variant="h2" gutterBottom>
-                            <span className={'countdown-value'}>{years}</span> {years > 1 ? 'years' : 'year'}
-                        </Typography>
+                        <div className="countdown-unit">
+                            <Typography variant="h2" gutterBottom>
+                                <span className={'countdown-value'} style={valueStyle}>{years}</span> {years > 1 ? 'years' : 'year'}
+                            </Typography>
+                        </div>
                     )}
                     {months > 0 && (
-                        <Typography variant="h2" gutterBottom>
-                            <span className={'countdown-value'}>{months}</span> {months > 1 ? 'months' : 'month'}
-                        </Typography>
+                        <div className="countdown-unit">
+                            <Typography variant="h2" gutterBottom>
+                                <span className={'countdown-value'} style={valueStyle}>{months}</span> {months > 1 ? 'months' : 'month'}
+                            </Typography>
+                        </div>
                     )}
                     {days > 0 && (
-                        <Typography variant="h2" gutterBottom>
-                            <span className={'countdown-value'}>{days}</span> {days > 1 ? 'days' : 'day'}
-                        </Typography>
+                        <div className="countdown-unit">
+                            <Typography variant="h2" gutterBottom>
+                                <span className={'countdown-value'} style={valueStyle}>{days}</span> {days > 1 ? 'days' : 'day'}
+                            </Typography>
+                        </div>
                     )}
                     {hours > 0 && (
-                        <Typography variant="h2" gutterBottom>
-                            <span className={'countdown-value'}>{hours}</span> {hours > 1 ? 'hours' : 'hour'}
-                        </Typography>
+                        <div className="countdown-unit">
+                            <Typography variant="h2" gutterBottom>
+                                <span className={'countdown-value'} style={valueStyle}>{hours}</span> {hours > 1 ? 'hours' : 'hour'}
+                            </Typography>
+                        </div>
                     )}
                     {minutes > 0 && (
-                        <Typography variant="h2" gutterBottom>
-                            <span className={'countdown-value'}>{minutes}</span> {minutes > 1 ? 'minutes' : 'minute'}
-                        </Typography>
+                        <div className="countdown-unit">
+                            <Typography variant="h2" gutterBottom>
+                                <span className={'countdown-value'} style={valueStyle}>{minutes}</span> {minutes > 1 ? 'minutes' : 'minute'}
+                            </Typography>
+                        </div>
                     )}
-                    <Typography variant="h2" gutterBottom>
-                        <span className={'countdown-value'}>{seconds}</span> {seconds > 1 ? 'seconds' : 'second'}
-                    </Typography>
-                </>)}
+                    <div className="countdown-unit">
+                        <Typography variant="h2" gutterBottom>
+                            <span className={'countdown-value'} style={valueStyle}>{seconds}</span> {seconds > 1 ? 'seconds' : 'second'}
+                        </Typography>
+                    </div>
+                </div>)}
         </>)
+}
+
+function calculateTimeLeft (targetDate: Date): TimeLeft {
+  const now = new Date()
+  const target = new Date(targetDate)
+
+  if (target.getTime() <= now.getTime()) {
+    return { years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0 }
+  }
+
+  let years = target.getFullYear() - now.getFullYear()
+  let months = target.getMonth() - now.getMonth()
+  let days = target.getDate() - now.getDate()
+  let hours = target.getHours() - now.getHours()
+  let minutes = target.getMinutes() - now.getMinutes()
+  let seconds = target.getSeconds() - now.getSeconds()
+
+  if (seconds < 0) { seconds += 60; minutes-- }
+  if (minutes < 0) { minutes += 60; hours-- }
+  if (hours < 0) { hours += 24; days-- }
+  if (days < 0) {
+    const prevMonth = new Date(target.getFullYear(), target.getMonth(), 0)
+    days += prevMonth.getDate()
+    months--
+  }
+  if (months < 0) { months += 12; years-- }
+
+  return { years, months, days, hours, minutes, seconds }
 }
 
 export default CountdownTimer
