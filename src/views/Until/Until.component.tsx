@@ -12,12 +12,13 @@ import { useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet'
 import confetti from 'canvas-confetti'
 import { useThemeMode } from '../../common/ThemeContext'
-import { detectOccasionTheme, getOccasionThemeById, type OccasionTheme } from '../../common/occasions'
+import { detectOccasionTheme, getOccasionThemeById, getOccasionEmoji, type OccasionTheme } from '../../common/occasions'
 
 const Until = (): JSX.Element => {
   const [countdownTime, setCountdownTime] = useState<Date | null>(null)
   const [countdownOccasion, setCountdownOccasion] = useState<string | null>('')
   const [occasionTheme, setOccasionTheme] = useState<OccasionTheme | null>(null)
+  const [occasionEmoji, setOccasionEmoji] = useState<string[]>(['🎉', '✨'])
   const [isOver, setIsOver] = useState(false)
   const confettiFired = useRef(false)
   const navigate = useNavigate()
@@ -40,7 +41,7 @@ const Until = (): JSX.Element => {
     if (confettiFired.current) return
     confettiFired.current = true
 
-    const emojis = occasionTheme?.emoji ?? ['🎉', '✨']
+    const emojis = occasionEmoji
     const defaults = { startVelocity: 30, spread: 360, ticks: 100, zIndex: 1000 }
 
     void confetti({ ...defaults, particleCount: 80, origin: { x: 0.3, y: 0.6 } })
@@ -59,7 +60,7 @@ const Until = (): JSX.Element => {
         })
       }, i * 200)
     })
-  }, [occasionTheme])
+  }, [occasionEmoji])
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search)
@@ -77,11 +78,16 @@ const Until = (): JSX.Element => {
         setCountdownOccasion(occasion)
       }
 
+      let theme: OccasionTheme
       if (themeParam) {
-        setOccasionTheme(getOccasionThemeById(themeParam))
+        theme = getOccasionThemeById(themeParam)
       } else if (occasion) {
-        setOccasionTheme(detectOccasionTheme(occasion))
+        theme = detectOccasionTheme(occasion)
+      } else {
+        theme = getOccasionThemeById('default')
       }
+      setOccasionTheme(theme)
+      setOccasionEmoji(getOccasionEmoji(occasion || '', theme))
 
       document.title = `How Long Until ${occasion || dayjs(datetime).format('LLL')}`
 
@@ -126,9 +132,9 @@ const Until = (): JSX.Element => {
                             </IconButton>
                         </div>
 
-                        {occasionTheme && occasionTheme.id !== 'default' && (
+                        {occasionTheme && (occasionTheme.id !== 'default' || occasionEmoji !== occasionTheme.emoji) && (
                             <div className="floating-emoji" aria-hidden="true">
-                                {occasionTheme.emoji.map((emoji, i) => (
+                                {occasionEmoji.map((emoji, i) => (
                                     <span
                                         key={i}
                                         className="floating-emoji-item"
@@ -173,7 +179,7 @@ const Until = (): JSX.Element => {
                               : (
                                 <div data-testid={'countdown-over'} className="countdown-over-container">
                                     <div className="over-emoji">
-                                        {occasionTheme?.emoji[0] ?? '🎉'}
+                                        {occasionEmoji[0]}
                                     </div>
                                     <Typography
                                         variant="h2"
